@@ -1014,7 +1014,16 @@ Formato: Markdown`;
 
         // Tratar erros
         if (!res.ok) {
-          throw new Error(data.error?.message || "Erro na API");
+          let errorMessage = data.error?.message || "Erro na API";
+
+          if (
+            data.error?.status === "RESOURCE_EXHAUSTED" ||
+            /quota/i.test(errorMessage)
+          ) {
+            errorMessage = "Limite de uso da API atingido. Aguarde alguns minutos, revise seu plano ou utilize uma chave de API diferente.";
+          }
+
+          throw new Error(errorMessage);
         }
 
         const texto = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Erro: resposta vazia";
